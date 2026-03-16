@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { computeStats } from "../../utils/statistics";
 
 export default function AnimeStatsTable({
@@ -7,14 +8,47 @@ export default function AnimeStatsTable({
   setColors,
   mode,
 }: any) {
+  const [sortField, setSortField] = useState<string | null>(null);
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+
   // Prevent render before data loads
   if (!data || Object.keys(data).length === 0) {
     return null;
   }
 
-  const rows = selectedAnime
+  let rows = selectedAnime
     .filter((anime: string) => data[anime]) // prevent crash
     .map((anime: string) => computeStats(data, anime, mode));
+
+  if (sortField) {
+    rows = rows.sort((a: any, b: any) => {
+      let valA = a[sortField];
+      let valB = b[sortField];
+
+      if (sortField === "anime") {
+        valA = a.anime.toLowerCase();
+        valB = b.anime.toLowerCase();
+      }
+
+      if (valA < valB) return sortDir === "asc" ? -1 : 1;
+      if (valA > valB) return sortDir === "asc" ? 1 : -1;
+      return 0;
+    });
+  }
+
+  const handleSort = (field: string) => {
+    if (sortField === field) {
+      setSortDir(sortDir === "asc" ? "desc" : "asc");
+    } else {
+      setSortField(field);
+      setSortDir("desc");
+    }
+  };
+
+  const renderSortIcon = (field: string) => {
+    if (sortField !== field) return null;
+    return sortDir === "asc" ? " ▲" : " ▼";
+  };
 
   return (
     <div className="dashboard-card">
@@ -23,16 +57,16 @@ export default function AnimeStatsTable({
       <table className="table table-dark table-hover">
         <thead>
           <tr>
-            <th>Anime</th>
+            <th onClick={() => handleSort("anime")} style={{cursor: "pointer"}}>Anime{renderSortIcon("anime")}</th>
             <th>Color</th>
-            <th>Episodes</th>
-            <th>Highest</th>
-            <th>Lowest</th>
-            <th>Average</th>
-            <th>{mode === "percent" ? "Episodes ≥ 9 (%)" : "Episodes ≥ 9"}</th>
+            <th onClick={() => handleSort("episodes")} style={{cursor: "pointer"}}>Episodes{renderSortIcon("episodes")}</th>
+            <th onClick={() => handleSort("highest")} style={{cursor: "pointer"}}>Highest{renderSortIcon("highest")}</th>
+            <th onClick={() => handleSort("lowest")} style={{cursor: "pointer"}}>Lowest{renderSortIcon("lowest")}</th>
+            <th onClick={() => handleSort("avg")} style={{cursor: "pointer"}}>Average{renderSortIcon("avg")}</th>
+            <th onClick={() => handleSort("nine")} style={{cursor: "pointer"}}>{mode === "percent" ? "Episodes ≥ 9 (%)" : "Episodes ≥ 9"}{renderSortIcon("nine")}</th>
             <th>Best Episode(s)</th>
             <th>Worst Episode(s)</th>
-            <th>Median</th>
+            <th onClick={() => handleSort("median")} style={{cursor: "pointer"}}>Median{renderSortIcon("median")}</th>
           </tr>
         </thead>
 

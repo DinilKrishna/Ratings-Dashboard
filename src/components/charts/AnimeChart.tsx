@@ -105,6 +105,7 @@ export default function AnimeChart({
 
   const options: ChartOptions<"line"> = {
     responsive: true,
+    maintainAspectRatio: false,
 
     animation: false,
 

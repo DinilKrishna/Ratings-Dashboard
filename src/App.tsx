@@ -58,29 +58,15 @@ function App() {
       />
 
       <div className="dashboard-card chart-controls">
+        <label>
+          Compare Mode
+          <select value={mode} onChange={(e) => setMode(e.target.value)}>
+            <option value="percent">Compare by percent</option>
 
-<label>
-
-Compare Mode
-
-<select
-value={mode}
-onChange={e=>setMode(e.target.value)}
->
-
-<option value="percent">
-Compare by percent
-</option>
-
-<option value="whole">
-Compare as whole
-</option>
-
-</select>
-
-</label>
-
-</div>
+            <option value="whole">Compare as whole</option>
+          </select>
+        </label>
+      </div>
 
       {/* Mode Controls */}
 
