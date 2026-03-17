@@ -1,7 +1,8 @@
 import { flattenEpisodes } from "./flatten";
 
 export function computeStats(data: any, anime: string, mode: string) {
-  const ratings = flattenEpisodes(data[anime]);
+  const flattened = flattenEpisodes(data[anime]);
+  const ratings = flattened.map((f) => f.rating);
 
   const max = Math.max(...ratings);
   const min = Math.min(...ratings);
@@ -20,14 +21,12 @@ export function computeStats(data: any, anime: string, mode: string) {
   const median =
     sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 
-  const bestEpisodes: number[] = [];
-  ratings.forEach((r, i) => {
-    if (r === max) bestEpisodes.push(i + 1);
-  });
+  const bestEpisodes: string[] = [];
+  const worstEpisodes: string[] = [];
 
-  const worstEpisodes: number[] = [];
-  ratings.forEach((r, i) => {
-    if (r === min) worstEpisodes.push(i + 1);
+  flattened.forEach((f) => {
+    if (f.rating === max) bestEpisodes.push(`S${f.season} EP${f.episode}`);
+    if (f.rating === min) worstEpisodes.push(`S${f.season} EP${f.episode}`);
   });
 
   return {

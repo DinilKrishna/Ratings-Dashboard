@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { AnimeData } from "../../types/anime";
 import type { Dispatch, SetStateAction } from "react";
+import { toTitleCase } from "../../utils/format";
 
 type Props = {
   data: AnimeData;
@@ -104,7 +105,7 @@ export default function AnimeSelector({
                 onChange={() => toggleAnime(anime)}
               />
 
-              {anime.replaceAll("_", " ")}
+              <span className="anime-name">{toTitleCase(anime)}</span>
             </label>
           ))}
         </div>
@@ -114,25 +115,31 @@ export default function AnimeSelector({
         <div className="selected-anime">
           {selectedAnime.map((anime: string) => (
             <div key={anime} className="selected-item">
-              <span>{anime.replaceAll("_", " ")}</span>
+              <span className="anime-name main-anime-name">
+                {toTitleCase(anime)}
+              </span>
 
+              {/* primary color picker */}
+
+              <input
+                type="color"
+                className="primary-color-picker"
+                value={colors[anime]}
+                onChange={(e) => setQuickColor(anime, e.target.value)}
+              />
               <div className="color-controls">
+                {/* quick palette */}
+
                 <div className="palette">
                   {palette.map((c) => (
                     <div
                       key={c}
-                      className="palette-color"
+                      className={`palette-color ${colors[anime] === c ? "active" : ""}`}
                       style={{ background: c }}
                       onClick={() => setQuickColor(anime, c)}
                     />
                   ))}
                 </div>
-
-                <input
-                  type="color"
-                  value={colors[anime]}
-                  onChange={(e) => setQuickColor(anime, e.target.value)}
-                />
               </div>
             </div>
           ))}
